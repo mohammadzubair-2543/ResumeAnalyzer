@@ -1,0 +1,81 @@
+{
+  "Programming": {
+    "Python": [
+      "py"
+    ],
+    "Java": [],
+    "C": [],
+    "C++": [
+      "cpp"
+    ],
+    "SQL": [
+      "structured query language"
+    ]
+  },
+  "AI and Machine Learning": {
+    "Machine Learning": [
+      "ml"
+    ],
+    "Deep Learning": [
+      "dl"
+    ],
+    "Artificial Intelligence": [
+      "ai"
+    ],
+    "NLP": [
+      "natural language processing"
+    ],
+    "Scikit-learn": [
+      "sklearn"
+    ],
+    "TensorFlow": [],
+    "PyTorch": []
+  },
+  "Generative AI": {
+    "Generative AI": [
+      "gen ai"
+    ],
+    "LLM": [
+      "large language model",
+      "large language models"
+    ],
+    "Prompt Engineering": [
+      "prompting"
+    ],
+    "RAG": [
+      "retrieval augmented generation"
+    ],
+    "LangChain": [],
+    "AI Agents": [
+      "agentic ai"
+    ]
+  },
+  "Data Science": {
+    "Pandas": [],
+    "NumPy": [
+      "numpy"
+    ],
+    "Data Analysis": [],
+    "Data Visualisation": [
+      "data visualization",
+      "visualization"
+    ]
+  },
+  "Web Development": {
+    "HTML": [],
+    "CSS": [],
+    "JavaScript": [
+      "javascript"
+    ],
+    "Streamlit": [],
+    "Flask": [],
+    "REST API": [
+      "restful api"
+    ]
+  },
+  "Database": {
+    "MySQL": [],
+    "PostgreSQL": [],
+    "MongoDB": []
+  }
+}
