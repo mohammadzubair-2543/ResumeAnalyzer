@@ -1,4 +1,5 @@
 import streamlit as st
+from ats_analyzer import calculate_ats_score
 from resume_parser import extract_resume_text, extract_candidate_info
 from text_preprocessor import clean_text
 from skill_extractor import load_skills, extract_skills
@@ -28,12 +29,13 @@ if analyze:
         cleaned_job = clean_text(job_description)
         skills_catalog = load_skills()
         resume_skills = extract_skills(cleaned_resume, skills_catalog)
-        job_data = analyze_job_description(cleaned_job, skills_catalog)
+        job_data = analyze_job_description(job_description, skills_catalog)        
         match = calculate_match(cleaned_resume, cleaned_job, resume_skills, job_data)
         candidate = extract_candidate_info(resume_text)
+        ats = calculate_ats_score(resume_text, candidate, match)
         ai_result = generate_recommendations(resume_text, job_description, match)
         interview = generate_interview_questions(resume_text, job_description)
-        result = {"candidate": candidate, "job": job_data, "match": match, "ai": ai_result, "interview": interview}
+        result = {"candidate": candidate, "job": job_data, "match": match, "ats": ats, "ai": ai_result, "interview": interview}
         st.session_state["analysis_result"] = result
         st.session_state["resume_text"] = resume_text
         st.session_state["job_description"] = job_description
@@ -51,6 +53,39 @@ if result:
     c3.metric("Skill match", f'{match["skill_score"]:.1f}%')
     st.progress(int(match["overall_score"]))
     st.caption(match["scoring_note"])
+    st.divider()
+
+    st.subheader("ATS Readiness Estimate")
+
+    ats = result["ats"]
+
+    a1, a2 = st.columns([1, 2])
+
+    with a1:
+        st.metric("Estimated ATS Score", f'{ats["score"]}/100')
+        st.progress(int(ats["score"]))
+
+    with a2:
+        st.markdown("**Score breakdown**")
+
+        for criterion, points in ats["breakdown"].items():
+            st.write(f"**{criterion}:** {points} / " +
+                     str({
+                         "Job skill alignment": 50,
+                         "Resume section completeness": 25,
+                         "Contact information": 15,
+                         "Text readability": 10
+                     }[criterion]))
+
+    st.write("**Detected resume sections:**",
+             ", ".join(ats["detected_sections"]) or "None")
+
+    st.write("**Sections to consider adding:**",
+             ", ".join(ats["missing_sections"]) or "None")
+
+    st.caption(
+        "This is a rule-based ATS-style estimate, not an actual employer ATS score."
+    )
 
     left, right = st.columns(2)
     with left:
@@ -64,9 +99,34 @@ if result:
         st.markdown("#### Additional resume skills")
         st.write(", ".join(match["additional_skills"]) or "None identified.")
 
-    st.subheader("Job description analysis")
-    st.write(f'**Detected title:** {result["job"]["job_title"]}')
-    st.write(f'**Responsibilities:** {result["job"]["responsibilities"] or "Not confidently detected"}')
+    
+    st.subheader("Job Overview")
+
+    job = result["job"]
+
+    st.markdown(f"### {job['job_title']}")
+
+    st.caption(
+        f"{job['company']} · {job['location']} · {job['duration']}"
+    )
+
+    st.markdown("**Key Technical Skills**")
+
+    if job["skills"]:
+        st.write(" · ".join(job["skills"][:12]))
+    else:
+        st.write("No technical skills detected.")
+
+    st.markdown("**Key Responsibilities**")
+
+    if job["responsibilities"]:
+        for responsibility in job["responsibilities"]:
+            st.markdown(f"- {responsibility}")
+    else:
+        st.write("No responsibilities confidently detected.")
+
+    with st.expander("View Full Job Description"):
+        st.write(st.session_state["job_description"])
 
     st.subheader("Recommendations")
     st.caption("Source: " + result["ai"]["source"])
