@@ -1,61 +1,182 @@
 # AI-Powered Resume Analyzer & Intelligent Job Matcher
 
-A Streamlit application that compares a PDF/DOCX resume with a job description, extracts skills, computes explainable TF-IDF and skill-alignment scores, identifies skill gaps, and optionally uses Google Gemini for tailored recommendations.
+An AI-powered resume analysis application that compares PDF/DOCX resumes against job descriptions, evaluates job compatibility, identifies skill gaps, estimates ATS readiness, and generates personalized career recommendations using Google Gemini.
 
-## Problem and objectives
-Applicants often struggle to map resume evidence to a job description. This project provides an explainable first-pass comparison, highlights detected gaps, and supports interview preparation. The score is an alignment indicator—not a hiring probability.
+## 🚀 Live Demo
 
-## Features
-- PDF and DOCX text extraction (text-based PDFs; OCR is not included).
-- Configurable skill dictionary with aliases and token-aware matching.
-- Job description skill extraction and required/preferred grouping heuristics.
-- TF-IDF cosine similarity and weighted skill coverage.
-- Optional Gemini recommendations with a rule-based fallback.
-- Interview question bank and downloadable PDF report.
-- Automated tests; uploads are processed in memory by default.
+**Try the application here:** [OPEN LIVE APPLICATION](https://ai-resume-analyzer-zubair.streamlit.app/)
 
-## Technology stack
-Python, Streamlit, PyPDF, python-docx, scikit-learn, Google GenAI SDK (Interactions API), python-dotenv, ReportLab, pytest.
+Upload your resume, paste a job description, and explore your resume analysis instantly.
 
-## Architecture and workflow
-`app.py` orchestrates the UI. `resume_parser.py` extracts text; `text_preprocessor.py` normalises it; `skill_extractor.py` identifies catalogued skills; `job_analyzer.py` classifies job skills; `matcher.py` computes scores; `ai_analyzer.py` calls the Google GenAI Interactions API or fallback rules; `interview_generator.py` prepares questions; `report_generator.py` creates the PDF.
+## 📌 Project Overview
 
-## Setup (Windows / VS Code)
+Applicants often struggle to understand how well their resumes align with specific job requirements. This project addresses that challenge by providing an explainable resume-to-job comparison system.
+
+It combines traditional NLP and machine learning techniques with Generative AI to help candidates identify skill gaps, improve their resumes, and prepare for interviews.
+
+**Important:** Compatibility and ATS readiness scores are analytical estimates, not hiring probabilities or actual scores from proprietary ATS platforms.
+
+## ✨ Features
+
+- **Resume Parsing:** Extract text from PDF and DOCX documents.
+- **Skill Extraction:** Identify technical skills using a configurable JSON skill dictionary and aliases.
+- **Job Description Analysis:** Extract job titles, company details, technical skills, and key responsibilities.
+- **Resume Matching:** Calculate TF-IDF cosine similarity and weighted skill alignment.
+- **Skill Gap Analysis:** Identify matching, missing mandatory, missing preferred, and additional skills.
+- **ATS Readiness Estimation:** Evaluate job skill alignment, resume section completeness, contact information, and text readability.
+- **Gemini-Powered Recommendations:** Generate personalized strengths, weaknesses, project suggestions, grammar corrections, ATS keywords, and learning roadmaps.
+- **Rule-Based Fallback:** Provide basic recommendations when Gemini is unavailable.
+- **Interview Preparation:** Generate role-specific technical and HR interview questions.
+- **PDF Report:** Download a report containing the analysis results.
+- **Automated Testing:** Unit tests using pytest.
+
+## 🛠️ Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Frontend | Streamlit |
+| NLP & Machine Learning | Scikit-learn, TF-IDF, Cosine Similarity |
+| Generative AI | Google Gemini API |
+| Document Processing | PyPDF, python-docx |
+| Data Handling | JSON |
+| PDF Generation | ReportLab |
+| Environment Management | python-dotenv |
+| Testing | pytest |
+| Version Control | Git, GitHub |
+
+## 🏗️ Architecture and Workflow
+
+The application follows a modular architecture.
+
+1. `app.py` – Streamlit interface and application orchestration.
+2. `resume_parser.py` – Extracts text and candidate information from uploaded resumes.
+3. `text_preprocessor.py` – Normalizes and cleans extracted text.
+4. `skill_extractor.py` – Identifies skills using a configurable skill catalog.
+5. `job_analyzer.py` – Extracts job information, skills, and responsibilities.
+6. `matcher.py` – Calculates TF-IDF similarity and weighted skill alignment.
+7. `ats_analyzer.py` – Calculates an explainable ATS-style readiness estimate.
+8. `ai_analyzer.py` – Generates Gemini-powered recommendations with a rule-based fallback.
+9. `interview_generator.py` – Generates interview preparation questions.
+10. `report_generator.py` – Creates downloadable PDF analysis reports.
+
+### Application Workflow
+
+Resume + Job Description → Text Extraction → Text Preprocessing → Skill Extraction → Job Analysis → Resume Matching → ATS Analysis → Gemini Recommendations → Interview Preparation → PDF Report
+
+## ⚙️ Local Installation and Setup
+
+### Prerequisites
+
+- Python 3.10 or later
+- Git
+- Google Gemini API key (optional, for AI-powered recommendations)
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/mohammadzubair-2543/ResumeAnalyzer.git
+cd ResumeAnalyzer
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv venv
+```
+
+### 3. Activate the environment (Windows PowerShell)
+
 ```powershell
-py -m venv .venv
-.venv\Scripts\Activate.ps1
+.\venv\Scripts\Activate.ps1
+```
+
+### 4. Install dependencies
+
+```bash
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-Copy-Item .env.example .env
 ```
-Edit `.env` with a key from https://aistudio.google.com/ and a model currently enabled for your account. `GEMINI_MODEL` is configurable; do not commit `.env`. The code uses `client.interactions.create()` and JSON response formatting from the current SDK documentation. If your installed SDK/account does not expose the Interactions API yet, upgrade `google-genai` and verify model availability in AI Studio.
 
-## Run
-```powershell
+### 5. Configure environment variables
+
+Create a `.env` file in the project root:
+
+```env
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-3.5-flash-lite
+```
+
+Obtain your API key from [Google AI Studio](https://aistudio.google.com/).
+
+The Gemini API key is optional. Without it, the application uses its rule-based fallback.
+
+**Security:** Never commit `.env` or expose API keys in public repositories.
+
+### 6. Run the application
+
+```bash
 streamlit run app.py
 ```
 
-## Tests
-```powershell
-pytest -v
+The application will open in your browser.
+
+## 🧪 Running Tests
+
+Execute the automated test suite:
+
+```bash
+python -m pytest -v
 ```
-Tests do not need a Gemini key.
 
-## Scoring
-The current implementation uses 50% TF-IDF cosine similarity and 50% weighted skill coverage. Mandatory skills count twice as much as preferred skills. Semantic embeddings are not currently enabled; the score is therefore recalibrated over the two available signals. Scores are not probabilities of employment.
+The tests validate core functionality, including resume parsing, skill extraction, matching, and AI analyzer behavior.
 
-## Privacy and limitations
-Files are read in memory and are not intentionally persisted by this app. Do not upload sensitive documents to a hosted deployment unless its privacy practices are understood. PDF OCR is not implemented. Skill extraction is dictionary-based and can miss synonyms or infer context imperfectly. Required/preferred classification is heuristic and should be reviewed. Candidate name extraction uses the first non-empty line as a rough estimate. Gemini output may be unavailable or imperfect; rule-based recommendations remain available.
+## 📊 Scoring Methodology
 
-## Screenshots
-Add screenshots of your own local run here. Do not include real personal resumes or API keys.
+### Resume Compatibility Score
 
-## Sample input and output
-Input: a resume containing Python and Streamlit; a job description mentioning Python, SQL, and Streamlit.
-Output: matching skills can include Python/Streamlit; SQL may be flagged missing if absent. Actual scores depend on the supplied text and skill catalog.
+The current implementation combines two scoring signals:
 
-## Future enhancements
-Add validated semantic embeddings, OCR, richer section parsing, configurable skill taxonomy, role-specific question generation, and evaluation against labelled resume/job pairs.
+- TF-IDF text similarity: 50%
+- Weighted skill coverage: 50%
 
-## Author
-Mohammad Zubair — B.Tech Artificial Intelligence and Machine Learning student. GitHub: https://github.com/mohammadzubair-2543
+Mandatory skills receive twice the weight of preferred skills.
+
+Semantic embeddings are not currently enabled.
+
+### ATS Readiness Estimate
+
+The ATS-style score is calculated using four components:
+
+| Component | Weight |
+|---|---:|
+| Job skill alignment | 50 |
+| Resume section completeness | 25 |
+| Contact information | 15 |
+| Text readability | 10 |
+| **Total** | **100** |
+
+This is a transparent, rule-based estimate and does not represent the score assigned by an actual employer's ATS.
+
+## 🔒 Privacy and Limitations
+
+- Uploaded documents are processed in memory and are not intentionally saved by the application.
+- Hosted deployments involve third-party infrastructure and external AI API processing. Avoid uploading highly sensitive documents.
+- Scanned PDFs requiring OCR are not supported.
+- Skill extraction depends on the configured dictionary and aliases.
+- Required/preferred skill classification uses heuristics.
+- Candidate name extraction is a basic approximation.
+- Gemini-generated recommendations may occasionally be incomplete or inaccurate.
+- ATS readiness is an estimate, not a proprietary ATS evaluation.
+
+## 🔮 Future Enhancements
+
+- Semantic similarity using validated sentence embeddings.
+- OCR support for scanned resumes.
+- Improved resume section and information extraction.
+- Expanded skill taxonomy and synonym detection.
+- More advanced role-specific interview preparation.
+- Evaluation against labelled resume/job description datasets.
+
+
+
