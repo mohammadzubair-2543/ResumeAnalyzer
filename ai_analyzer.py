@@ -1,11 +1,23 @@
 
 import json
 import os
+import streamlit as st
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
 load_dotenv()
+
+
+def get_config_value(key, default=""):
+    try:
+        value = st.secrets.get(key, default)
+        if value:
+            return str(value).strip()
+    except Exception:
+        pass
+
+    return os.getenv(key, default).strip()
 
 
 def _fallback(match):
